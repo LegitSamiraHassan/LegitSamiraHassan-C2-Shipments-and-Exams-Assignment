@@ -32,7 +32,51 @@ while (!isTrue1)
 }
 
 
+bool isTrue2 = false;
+StringBuilder customerNameRefined = new();
 
+while (!isTrue2)
+{
+    System.Console.Write("First name : ");
+    string firstName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+    System.Console.Write("Last name : ");
+    string lastName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+    bool isFirstNameInt = int.TryParse(firstName, out int isNotFirstName);
+    bool isLastNameInt = int.TryParse(firstName, out int isNotLastName);
+    bool isValidName = true;
+    foreach (char c in firstName)
+    {
+
+
+        if (char.IsDigit(c))
+        {
+            isValidName = false;
+        }
+
+
+    }
+    foreach (char k in lastName)
+    {
+        if (char.IsDigit(k))
+        {
+            isValidName = false;
+        }
+    }
+
+    StringBuilder customerName = new();
+    customerNameRefined = customerName.AppendJoin(" ", firstName, lastName);
+
+    if (isValidName)
+    {
+        isTrue2 = true;
+    }
+    else if (!isValidName)
+    {
+        System.Console.WriteLine("Invalid name. Use letters and spaces only.");
+
+    }
+
+}
 
 
 
