@@ -1,6 +1,7 @@
 ﻿
 using System.Text;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 
 bool isTrue1 = false;
 string shipmentReferenceUpdated = "";
@@ -78,7 +79,53 @@ while (!isTrue2)
 
 }
 
+bool isTrue3 = false;
+bool isValidDestination;
+bool isValidCategory;
+while (!isTrue3)
+{
+    System.Console.Write("Enter origin either (Berlin - Cairo - Dubai) : ");
+    string originInput = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
 
+    while (!isTrue3)
+    {
+        System.Console.Write("Enter destination (Berlin - Cairo - Dubai) : ");
+        string destinationInput = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+
+        if (destinationInput == originInput)
+        {
+            isValidDestination = false;
+
+            System.Console.WriteLine("Destination must be different from origin");
+
+        }
+        else
+        {
+            isTrue3 = true;
+        }
+
+    }
+}
+
+
+
+bool isTrue4 = false;
+while (!isTrue4)
+{
+    System.Console.Write("Enter category (Express, Standard, Heavy Cargo) : ");
+    string category = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+
+    if (category != "Express" && category != "Standard" && category != "Heavy Cargo")
+    {
+        isValidCategory = false;
+        System.Console.WriteLine("Unknown category");
+    }
+    else
+    {
+        isValidCategory = true;
+        isTrue4 = true;
+    }
+}
 
 
 
