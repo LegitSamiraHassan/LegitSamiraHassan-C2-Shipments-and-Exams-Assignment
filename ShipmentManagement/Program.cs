@@ -96,6 +96,7 @@ string? originForDispatch = null;
 
 
 
+
 while (!isTrue3)
 {
     bool isValidOrigin = false;
@@ -146,12 +147,13 @@ while (!isTrue3)
 
 }
 
+string category = default;
 
 bool isTrue4 = false;
 while (!isTrue4)
 {
     System.Console.Write("Category (Express, Standard, Heavy Cargo) : ");
-    string category = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+    category = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
 
     if (category != "Express" && category != "Standard" && category != "Heavy Cargo")
     {
@@ -224,6 +226,11 @@ while (!isTrue5)
 
 }
 
+
+
+
+
+
 string? timeZone = null;
 if (destinationInput == "Berlin")
 {
@@ -242,12 +249,12 @@ TimeZoneInfo? destinationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone
 
 bool isTrue6 = false;
 
-TimeOnly? openingTime = null;
-TimeOnly? closingTime = null;
-TimeOnly? cutoff = null;
+TimeOnly? originOpeningTime = null;
+TimeOnly? originClosingTime = null;
+TimeOnly? originCutoff = null;
 
-DayOfWeek startDay = default;
-DayOfWeek endDay = default;
+DayOfWeek originStartDay = default;
+DayOfWeek originEndDay = default;
 
 TimeOnly? dispatchTime = null;
 DateOnly? dispatchDate = null;
@@ -256,57 +263,104 @@ DateOnly? dispatchDate = null;
 
 if (originForDispatch == "Berlin")
 {
-    startDay = DayOfWeek.Monday;
-    endDay = DayOfWeek.Friday;
-    openingTime = new TimeOnly(8, 0);
-    closingTime = new TimeOnly(17, 0);
-
-    cutoff = new TimeOnly(15, 0);
+    originStartDay = DayOfWeek.Monday;
+    originEndDay = DayOfWeek.Friday;
+    originOpeningTime = new TimeOnly(8, 0);
+    originClosingTime = new TimeOnly(17, 0);
+    originCutoff = new TimeOnly(15, 0);
 }
 else if (originForDispatch == "Cairo")
 {
-    startDay = DayOfWeek.Sunday;
-    endDay = DayOfWeek.Thursday;
-    openingTime = new TimeOnly(9, 0);
-    closingTime = new TimeOnly(16, 0);
-    cutoff = new TimeOnly(14, 0);
+    originStartDay = DayOfWeek.Sunday;
+    originEndDay = DayOfWeek.Thursday;
+    originOpeningTime = new TimeOnly(9, 0);
+    originClosingTime = new TimeOnly(16, 0);
+    originCutoff = new TimeOnly(14, 0);
 
 }
 else if (originForDispatch == "Dubai")
 {
-    startDay = DayOfWeek.Monday;
-    endDay = DayOfWeek.Saturday;
-    openingTime = new TimeOnly(8, 0);
-    closingTime = new TimeOnly(18, 0);
-    cutoff = new TimeOnly(16, 0);
+    originStartDay = DayOfWeek.Monday;
+    originEndDay = DayOfWeek.Saturday;
+    originOpeningTime = new TimeOnly(8, 0);
+    originClosingTime = new TimeOnly(18, 0);
+    originCutoff = new TimeOnly(16, 0);
 
 }
 
 
-bool sameDayAtOpening = regDay >= startDay && regDay <= endDay && regTime == openingTime;
+
+bool sameDayAtOpening = regDay >= originStartDay && regDay <= originEndDay && regTime == originOpeningTime;
 
 
-bool immediate = regDay >= startDay && regDay <= endDay && regTime >= openingTime && regTime <= cutoff;
+bool immediate = regDay >= originStartDay && regDay <= originEndDay && regTime >= originOpeningTime && regTime <= originCutoff;
 
-bool nextDayAtOpeningTime = regDay >= startDay && regDay <= endDay && regTime > cutoff;
+bool nextDayAtoriginOpeningTime = regDay >= originStartDay && regDay <= originEndDay && regTime > originCutoff;
 
-bool notWorkingDay = regDay < startDay || regDay > endDay;
+bool notWorkingDay = regDay < originStartDay || regDay > originEndDay;
 
-// if (sameDayAtOpening || nextDayAtOpeningTime || notWorkingDay)
-// {
-//     dispatchTime = openingTime;
-// }
-// else if (immediate)
-// {
-//     dispatchTime = regTime;
-// }
-// ;
 DayOfWeek dispatchDay = default;
+
+
+int workingDayCountDest = default;
+
+DateOnly lastMomentDeliver;
+DayOfWeek destStartDay = default;
+DayOfWeek destEndDay = default;
+
+
+TimeOnly? destOpeningTime = null;
+TimeOnly? destClosingTime = null;
+TimeOnly? destCutoff = null;
+
+
+
+if (destinationInput == "Berlin")
+{
+    destStartDay = DayOfWeek.Monday;
+    destEndDay = DayOfWeek.Friday;
+    destOpeningTime = new TimeOnly(8, 0);
+    destClosingTime = new TimeOnly(17, 0);
+
+}
+else if (destinationInput == "Dubai")
+{
+    destStartDay = DayOfWeek.Monday;
+    destEndDay = DayOfWeek.Saturday;
+    destOpeningTime = new TimeOnly(8, 0);
+    destClosingTime = new TimeOnly(18, 0);
+    destCutoff = new TimeOnly(16, 0);
+
+
+}
+else if (destinationInput == "Cairo")
+{
+    destStartDay = DayOfWeek.Sunday;
+    destEndDay = DayOfWeek.Thursday;
+    destOpeningTime = new TimeOnly(9, 0);
+    destClosingTime = new TimeOnly(16, 0);
+    destCutoff = new TimeOnly(14, 0);
+}
+
+
+
+if (category == "Express")
+{
+    workingDayCountDest = 1;
+}
+else if (category == "Standard")
+{
+    workingDayCountDest = 3;
+}
+else if (category == "Heavy Cargo")
+{
+    workingDayCountDest = 5;
+}
 
 if (sameDayAtOpening)
 {
 
-    dispatchDate = regDate ;
+    dispatchDate = regDate;
     dispatchTime = regTime;
 }
 else if (immediate)
@@ -314,20 +368,18 @@ else if (immediate)
     dispatchDate = regDate;
     dispatchTime = regTime;
 }
-else if (nextDayAtOpeningTime)
+else if (nextDayAtoriginOpeningTime)
 {
     dispatchDate = regDate.AddDays(1);
-    dispatchTime = openingTime;
+    dispatchTime = originOpeningTime;
 }
 else if (notWorkingDay)
 {
-    // finding next working day 
-    DateOnly nextWorkingDay = FindNextWorkingDay(regDate, startDay, endDay);
-//     DayOfWeek findDay = FindNextWorkingDay(dispatchDate.Value, startDay.Value, endDay.Value).DayOfWeek;
-//     DateOnly findDate = FindNextWorkingDay(dispatchDate.Value, startDay.Value, endDay.Value);
+    DateOnly nextWorkingDay = FindNextWorkingDay(regDate, originStartDay, originEndDay);
+
     dispatchDay = nextWorkingDay.DayOfWeek;
     dispatchDate = nextWorkingDay;
-    dispatchTime = openingTime;
+    dispatchTime = originOpeningTime;
 }
 
 
@@ -340,34 +392,53 @@ DateTime fromUtcToDestLocal = TimeZoneInfo.ConvertTimeFromUtc(fromLocalDateTimeT
 
 
 
+int counter = default;
+DateOnly currentDestDate = DateOnly.FromDateTime(fromUtcToDestLocal);
+DateOnly currentDate = currentDestDate;
+currentDate = currentDate.AddDays(1);
+
+while (workingDayCountDest >= counter)
+{
+    currentDate = currentDate.AddDays(1);
+
+    if (currentDate.DayOfWeek < destEndDay || currentDate.DayOfWeek > destStartDay)
+    {
+        counter++;
+        
+    }
+}
+
+
 
 DayOfWeek nextDay = (DayOfWeek)(((int)regDay + 1) % 7);
-
-// dispatchTime = TimeZoneInfo.ConvertTimeToUtc(dispatchTime, originTimeZone);
 
 
 string? dispatchState = null;
 
 if (sameDayAtOpening)
 {
-    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched {regDay} at {dispatchTime}";
+    dispatchState = @$" {category} {originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched {regDay} at {dispatchTime} :
+     the deadline is {currentDate.DayOfWeek} {currentDate} {destClosingTime}";
     System.Console.WriteLine(dispatchState);
 }
 else if (immediate)
 {
-    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched immediately";
+    dispatchState = @$"{category} {originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched immediately :
+    the deadline is {currentDate.DayOfWeek} {currentDate} {destClosingTime}";
     System.Console.WriteLine(dispatchState);
 
 }
-else if (nextDayAtOpeningTime)
+else if (nextDayAtoriginOpeningTime)
 {
-    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {regTime} dispatched  {nextDay} at {dispatchDate}";
+    dispatchState = @$"{category} {originForDispatch} {regDay} {dispatchDate} at {regTime} dispatched  {nextDay} at {dispatchDate} :
+    the deadline is {currentDate.DayOfWeek} {currentDate} {destClosingTime}";
     System.Console.WriteLine(dispatchState);
 
 }
 else if (notWorkingDay)
 {
-    dispatchState = $"{originForDispatch} {regDay} {regDate} Dispatched {dispatchDay} {dispatchDate} at {dispatchTime}";
+    dispatchState = @$"{category} {originForDispatch} {regDay} {regDate} Dispatched {dispatchDay} {dispatchDate} at {dispatchTime} :
+    the deadline is {currentDate.DayOfWeek} {currentDate} {destClosingTime}";
     System.Console.WriteLine(dispatchState);
 
 }
@@ -383,3 +454,18 @@ static DateOnly FindNextWorkingDay(DateOnly currentDay, DayOfWeek start, DayOfWe
 
     return next;
 }
+
+// if (category == "Express")
+// {
+//     workingDayCountDest = 1;
+// }
+// else if (category == "Standard")
+// {
+//     workingDayCountDest = 3;
+// }
+// else if (category == "Heavy Cargo")
+// {
+//     workingDayCountDest = 5;
+// }
+
+
