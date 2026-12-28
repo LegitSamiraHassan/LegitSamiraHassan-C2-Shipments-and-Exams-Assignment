@@ -14,7 +14,7 @@ while (!isTrue1)
 
         bool isDigit = int.TryParse(shipmentReferenceInput.Substring(3), out int isIntResult);
 
-        bool isValidReference = shipmentReferenceInput.Substring(0, 2) == "sh" && isDigit && isIntResult != 0000;
+        bool isValidReference = shipmentReferenceInput.Substring(0, 2) == "sh" && isDigit && isIntResult != 0000 && isIntResult <= 9999 && isIntResult >= 1000;
 
         string capitalLetters = shipmentReferenceInput.Substring(0, 2).ToUpper();
 
@@ -259,7 +259,6 @@ DayOfWeek originEndDay = default;
 TimeOnly? dispatchTime = null;
 DateOnly? dispatchDate = null;
 
-// DateTime dispatchUTC = TimeZoneInfo.ConvertTimeToUtc(finalRegDateTimeRes.Value, originTimeZone);
 
 if (originForDispatch == "Berlin")
 {
@@ -290,7 +289,7 @@ else if (originForDispatch == "Dubai")
 
 
 
-bool sameDayAtOpening = regDay >= originStartDay && regDay <= originEndDay && regTime == originOpeningTime;
+bool sameDayAtOpening = regDay >= originStartDay && regDay <= originEndDay && regTime <= originOpeningTime;
 
 
 bool immediate = regDay >= originStartDay && regDay <= originEndDay && regTime >= originOpeningTime && regTime <= originCutoff;
@@ -304,7 +303,6 @@ DayOfWeek dispatchDay = default;
 
 int workingDayCountDest = default;
 
-DateOnly lastMomentDeliver;
 DayOfWeek destStartDay = default;
 DayOfWeek destEndDay = default;
 
@@ -361,7 +359,7 @@ if (sameDayAtOpening)
 {
 
     dispatchDate = regDate;
-    dispatchTime = regTime;
+    dispatchTime = originOpeningTime;
 }
 else if (immediate)
 {
@@ -404,7 +402,7 @@ while (workingDayCountDest >= counter)
     if (currentDate.DayOfWeek < destEndDay || currentDate.DayOfWeek > destStartDay)
     {
         counter++;
-        
+
     }
 }
 
@@ -455,17 +453,92 @@ static DateOnly FindNextWorkingDay(DateOnly currentDay, DayOfWeek start, DayOfWe
     return next;
 }
 
-// if (category == "Express")
-// {
-//     workingDayCountDest = 1;
-// }
-// else if (category == "Standard")
-// {
-//     workingDayCountDest = 3;
-// }
-// else if (category == "Heavy Cargo")
-// {
-//     workingDayCountDest = 5;
-// }
+TimeSpan tripTime;
+bool isTrue8 = false;
 
+while (!isTrue8)
+{
 
+    System.Console.Write("Delivered (Y/N):");
+
+    string deliveryStateInput = Console.ReadLine().ToUpper();
+    string deliveryState;
+
+    bool isDeliveryStateValid = deliveryStateInput == "Y" || deliveryStateInput == "N";
+    string deliveryDateTimeInput;
+    bool isDeliveryTime;
+    DateTime deliveryTime;
+    bool deadline = DateTime.TryParse($"{currentDate} {destClosingTime}", out DateTime deadlineResult);
+    bool dipatchDateTime = DateTime.TryParse($"{dispatchDate} {dispatchTime}", out DateTime dispatchDateTimeResult);
+    DateTime currentDateTime = new(2026, 12, 25, 15, 0, 0);
+    if (isDeliveryStateValid)
+    {
+        if (deliveryStateInput == "Y")
+        {
+
+            System.Console.WriteLine("Delivery date and time : ");
+            deliveryDateTimeInput = Console.ReadLine();
+            isDeliveryTime = DateTime.TryParse(deliveryDateTimeInput, out DateTime deliveryDateTimeResult);
+            bool isTrue7 = false;
+            while (!isTrue7)
+            {
+                if (isDeliveryTime)
+                {
+
+                    deliveryTime = deliveryDateTimeResult;
+                    if (deliveryTime <= deadlineResult)
+                    {
+                        tripTime = deliveryDateTimeResult - dispatchDateTimeResult;
+                        System.Console.WriteLine("Delivered on time");
+                        System.Console.WriteLine(tripTime);
+                        isTrue7 = true;
+                        isTrue8 = true;
+                    }
+                    else if (deliveryTime > deadlineResult)
+                    {
+                        tripTime = deliveryDateTimeResult - dispatchDateTimeResult;
+                        System.Console.WriteLine($"Days : {tripTime.Days}, Hours: {tripTime.Hours}, Minutes: {tripTime.Minutes}");
+                        System.Console.WriteLine("Delivered late");
+                        isTrue7 = true;
+                        isTrue8 = true;
+
+                    }
+
+                    if (deliveryDateTimeResult < dispatchDateTimeResult) //|| deliveryDateTimeResult < currentDateTime)
+                    {
+                        System.Console.WriteLine("Delivery time is not possible");
+                        break;
+                    }
+
+                }
+                else if (!isDeliveryTime)
+                {
+                    System.Console.WriteLine("Invalid date or time");
+                }
+            }
+            ;
+        }
+
+        else if (deliveryStateInput == "N")
+        {
+            if(sameDayAtOpening || nextDayAtoriginOpeningTime || notWorkingDay)
+            {
+                System.Console.WriteLine("Scheduled");
+                
+            } else if (immediate)
+            {
+                System.Console.WriteLine("In Transit");
+            } else
+            {
+                System.Console.WriteLine("Overdue");
+            }
+        }
+    }
+    else
+    {
+
+        System.Console.WriteLine("Enter valid input");
+
+    }
+
+}
