@@ -92,13 +92,17 @@ bool isTrueDestination = false;
 string? originInput = null;
 string? destinationInput = null;
 
+string? originForDispatch = null;
+
+
+
 while (!isTrue3)
 {
     bool isValidOrigin = false;
     bool isValidDestination = false;
     while (!isTrueOrigin)
     {
-        System.Console.Write("Enter origin either (Berlin - Cairo - Dubai) : ");
+        System.Console.Write("Origin (Berlin - Cairo - Dubai) : ");
         originInput = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
         isValidOrigin = originInput is "Cairo" or "Berlin" or "Dubai";
 
@@ -111,11 +115,11 @@ while (!isTrue3)
             isTrueOrigin = true;
         }
     }
-
+    originForDispatch = originInput;
     while (!isTrueDestination)
     {
 
-        System.Console.Write("Enter destination (Berlin - Cairo - Dubai) : ");
+        System.Console.Write("Destination (Berlin - Cairo - Dubai) : ");
         destinationInput = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
         isValidDestination = destinationInput is "Cairo" or "Berlin" or "Dubai";
         if (!isValidDestination)
@@ -146,7 +150,7 @@ while (!isTrue3)
 bool isTrue4 = false;
 while (!isTrue4)
 {
-    System.Console.Write("Enter category (Express, Standard, Heavy Cargo) : ");
+    System.Console.Write("Category (Express, Standard, Heavy Cargo) : ");
     string category = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
 
     if (category != "Express" && category != "Standard" && category != "Heavy Cargo")
@@ -161,36 +165,49 @@ while (!isTrue4)
 
 
 bool isTrue5 = false;
-
+bool finalDateTime;
+DayOfWeek regDay = default;
+TimeOnly? regTime = default;
+DateOnly regDate = default;
+TimeZoneInfo? originTimeZone = null;
+DateTime? finalRegDateTimeRes = null;
 while (!isTrue5)
+
+
 {
-    string? timeZone = null;
+    string? timeZoneOrigin = null;
     if (originInput == "Berlin")
     {
-        timeZone = "Europe/Berlin";
+        timeZoneOrigin = "Europe/Berlin";
     }
     else if (originInput == "Dubai")
     {
-        timeZone = "Asia/Dubai";
+        timeZoneOrigin = "Asia/Dubai";
     }
     else if (originInput == "Cairo")
     {
-        timeZone = "Africa/Cairo";
+        timeZoneOrigin = "Africa/Cairo";
     }
 
-    System.Console.Write("Enter date (YYYY-MM-DD) : ");
+    System.Console.Write("Registration date (YYYY-MM-DD) : ");
     string dateInput = Console.ReadLine();
-    System.Console.Write("Enter time (HH:mm) : ");
+    System.Console.Write("Registration time (HH:mm) : ");
     string timeInput = Console.ReadLine();
 
-    bool finalDateTime = DateTime.TryParse($"{dateInput} {timeInput}", out DateTime finalDateTimeResult);
-    TimeZoneInfo originTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone!);
+    finalDateTime = DateTime.TryParse($"{dateInput} {timeInput}", out DateTime finalDateTimeResult);
+    regDay = finalDateTimeResult.DayOfWeek;
+    regTime = TimeOnly.FromDateTime(finalDateTimeResult);
+    regDate = DateOnly.FromDateTime(finalDateTimeResult);
+    finalRegDateTimeRes = finalDateTimeResult;
+    originTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneOrigin!);
+
 
     if (!finalDateTime)
     {
         System.Console.WriteLine("Invalid date or time");
-        
-    } else if (originTimeZone.IsInvalidTime(finalDateTimeResult))
+
+    }
+    else if (originTimeZone.IsInvalidTime(finalDateTimeResult))
     {
         System.Console.WriteLine("This time does not exist. Enter another time.");
 
@@ -199,9 +216,170 @@ while (!isTrue5)
     {
         System.Console.WriteLine("This time happens twice. Enter another time.");
 
-    } else
+    }
+    else
     {
         isTrue5 = true;
     }
 
+}
+
+string? timeZone = null;
+if (destinationInput == "Berlin")
+{
+    timeZone = "Europe/Berlin";
+}
+else if (destinationInput == "Dubai")
+{
+    timeZone = "Asia/Dubai";
+}
+else if (destinationInput == "Cairo")
+{
+    timeZone = "Africa/Cairo";
+}
+TimeZoneInfo? destinationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZone!);
+
+
+bool isTrue6 = false;
+
+TimeOnly? openingTime = null;
+TimeOnly? closingTime = null;
+TimeOnly? cutoff = null;
+
+DayOfWeek startDay = default;
+DayOfWeek endDay = default;
+
+TimeOnly? dispatchTime = null;
+DateOnly? dispatchDate = null;
+
+// DateTime dispatchUTC = TimeZoneInfo.ConvertTimeToUtc(finalRegDateTimeRes.Value, originTimeZone);
+
+if (originForDispatch == "Berlin")
+{
+    startDay = DayOfWeek.Monday;
+    endDay = DayOfWeek.Friday;
+    openingTime = new TimeOnly(8, 0);
+    closingTime = new TimeOnly(17, 0);
+
+    cutoff = new TimeOnly(15, 0);
+}
+else if (originForDispatch == "Cairo")
+{
+    startDay = DayOfWeek.Sunday;
+    endDay = DayOfWeek.Thursday;
+    openingTime = new TimeOnly(9, 0);
+    closingTime = new TimeOnly(16, 0);
+    cutoff = new TimeOnly(14, 0);
+
+}
+else if (originForDispatch == "Dubai")
+{
+    startDay = DayOfWeek.Monday;
+    endDay = DayOfWeek.Saturday;
+    openingTime = new TimeOnly(8, 0);
+    closingTime = new TimeOnly(18, 0);
+    cutoff = new TimeOnly(16, 0);
+
+}
+
+
+bool sameDayAtOpening = regDay >= startDay && regDay <= endDay && regTime == openingTime;
+
+
+bool immediate = regDay >= startDay && regDay <= endDay && regTime >= openingTime && regTime <= cutoff;
+
+bool nextDayAtOpeningTime = regDay >= startDay && regDay <= endDay && regTime > cutoff;
+
+bool notWorkingDay = regDay < startDay || regDay > endDay;
+
+// if (sameDayAtOpening || nextDayAtOpeningTime || notWorkingDay)
+// {
+//     dispatchTime = openingTime;
+// }
+// else if (immediate)
+// {
+//     dispatchTime = regTime;
+// }
+// ;
+DayOfWeek dispatchDay = default;
+
+if (sameDayAtOpening)
+{
+
+    dispatchDate = regDate ;
+    dispatchTime = regTime;
+}
+else if (immediate)
+{
+    dispatchDate = regDate;
+    dispatchTime = regTime;
+}
+else if (nextDayAtOpeningTime)
+{
+    dispatchDate = regDate.AddDays(1);
+    dispatchTime = openingTime;
+}
+else if (notWorkingDay)
+{
+    // finding next working day 
+    DateOnly nextWorkingDay = FindNextWorkingDay(regDate, startDay, endDay);
+//     DayOfWeek findDay = FindNextWorkingDay(dispatchDate.Value, startDay.Value, endDay.Value).DayOfWeek;
+//     DateOnly findDate = FindNextWorkingDay(dispatchDate.Value, startDay.Value, endDay.Value);
+    dispatchDay = nextWorkingDay.DayOfWeek;
+    dispatchDate = nextWorkingDay;
+    dispatchTime = openingTime;
+}
+
+
+
+bool localOriginDateTime = DateTime.TryParse($"{dispatchDate} {dispatchTime}", out DateTime originLocalDateTimeResult);
+
+DateTime fromLocalDateTimeToUTC = TimeZoneInfo.ConvertTimeToUtc(originLocalDateTimeResult, originTimeZone);
+
+DateTime fromUtcToDestLocal = TimeZoneInfo.ConvertTimeFromUtc(fromLocalDateTimeToUTC, destinationTimeZone);
+
+
+
+
+DayOfWeek nextDay = (DayOfWeek)(((int)regDay + 1) % 7);
+
+// dispatchTime = TimeZoneInfo.ConvertTimeToUtc(dispatchTime, originTimeZone);
+
+
+string? dispatchState = null;
+
+if (sameDayAtOpening)
+{
+    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched {regDay} at {dispatchTime}";
+    System.Console.WriteLine(dispatchState);
+}
+else if (immediate)
+{
+    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {dispatchTime} dispatched immediately";
+    System.Console.WriteLine(dispatchState);
+
+}
+else if (nextDayAtOpeningTime)
+{
+    dispatchState = $"{originForDispatch} {regDay} {dispatchDate} at {regTime} dispatched  {nextDay} at {dispatchDate}";
+    System.Console.WriteLine(dispatchState);
+
+}
+else if (notWorkingDay)
+{
+    dispatchState = $"{originForDispatch} {regDay} {regDate} Dispatched {dispatchDay} {dispatchDate} at {dispatchTime}";
+    System.Console.WriteLine(dispatchState);
+
+}
+
+static DateOnly FindNextWorkingDay(DateOnly currentDay, DayOfWeek start, DayOfWeek end)
+{
+    DateOnly next = currentDay.AddDays(1);
+
+    while (next.DayOfWeek < start || next.DayOfWeek > end)
+    {
+        next = next.AddDays(1);
+    }
+
+    return next;
 }
