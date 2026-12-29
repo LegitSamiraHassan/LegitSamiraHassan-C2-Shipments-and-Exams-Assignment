@@ -307,9 +307,9 @@ DayOfWeek destStartDay = default;
 DayOfWeek destEndDay = default;
 
 
-TimeOnly? destOpeningTime = null;
-TimeOnly? destClosingTime = null;
-TimeOnly? destCutoff = null;
+TimeOnly destOpeningTime = default;
+TimeOnly destClosingTime = default;
+TimeOnly destCutoff = default;
 
 
 
@@ -395,7 +395,7 @@ DateOnly currentDestDate = DateOnly.FromDateTime(fromUtcToDestLocal);
 DateOnly currentDate = currentDestDate;
 currentDate = currentDate.AddDays(1);
 
-while (workingDayCountDest >= counter)
+while (workingDayCountDest > counter)
 {
     currentDate = currentDate.AddDays(1);
 
@@ -453,8 +453,16 @@ static DateOnly FindNextWorkingDay(DateOnly currentDay, DayOfWeek start, DayOfWe
     return next;
 }
 
-TimeSpan tripTime;
+TimeSpan tripTime = default;
 bool isTrue8 = false;
+DateTime deadlineDest = default;
+DateTime deliveryDateTime = default;
+bool isDeliveryReal = default;
+string deliveryStatus = default;
+// bool isDelivered = deliveryStatus == "Delivered on time" || deliveryStatus == "Delivered late" ? true : false;
+// string deliveryCheck;
+
+
 
 while (!isTrue8)
 {
@@ -462,13 +470,13 @@ while (!isTrue8)
     System.Console.Write("Delivered (Y/N):");
 
     string deliveryStateInput = Console.ReadLine().ToUpper();
-    string deliveryState;
 
     bool isDeliveryStateValid = deliveryStateInput == "Y" || deliveryStateInput == "N";
     string deliveryDateTimeInput;
     bool isDeliveryTime;
     DateTime deliveryTime;
     bool deadline = DateTime.TryParse($"{currentDate} {destClosingTime}", out DateTime deadlineResult);
+    deadlineDest = deadlineResult;
     bool dipatchDateTime = DateTime.TryParse($"{dispatchDate} {dispatchTime}", out DateTime dispatchDateTimeResult);
     DateTime currentDateTime = new(2026, 12, 25, 15, 0, 0);
     if (isDeliveryStateValid)
@@ -479,6 +487,7 @@ while (!isTrue8)
             System.Console.WriteLine("Delivery date and time : ");
             deliveryDateTimeInput = Console.ReadLine();
             isDeliveryTime = DateTime.TryParse(deliveryDateTimeInput, out DateTime deliveryDateTimeResult);
+            deliveryDateTime = deliveryDateTimeResult;
             bool isTrue7 = false;
             while (!isTrue7)
             {
@@ -486,27 +495,29 @@ while (!isTrue8)
                 {
 
                     deliveryTime = deliveryDateTimeResult;
-                    if (deliveryTime <= deadlineResult)
+                    if (deliveryTime <= deadlineResult && deliveryTime > originLocalDateTimeResult && deliveryTime > dispatchDateTimeResult)
                     {
                         tripTime = deliveryDateTimeResult - dispatchDateTimeResult;
-                        System.Console.WriteLine("Delivered on time");
-                        System.Console.WriteLine(tripTime);
                         isTrue7 = true;
                         isTrue8 = true;
+                        deliveryStatus = "Delivered on time";
+                        isDeliveryReal = true;
                     }
                     else if (deliveryTime > deadlineResult)
                     {
                         tripTime = deliveryDateTimeResult - dispatchDateTimeResult;
                         System.Console.WriteLine($"Days : {tripTime.Days}, Hours: {tripTime.Hours}, Minutes: {tripTime.Minutes}");
-                        System.Console.WriteLine("Delivered late");
                         isTrue7 = true;
                         isTrue8 = true;
+                        deliveryStatus = "Delivered late";
+                        isDeliveryReal = true;
 
                     }
 
                     if (deliveryDateTimeResult < dispatchDateTimeResult) //|| deliveryDateTimeResult < currentDateTime)
                     {
                         System.Console.WriteLine("Delivery time is not possible");
+                        isDeliveryReal = false;
                         break;
                     }
 
@@ -514,6 +525,7 @@ while (!isTrue8)
                 else if (!isDeliveryTime)
                 {
                     System.Console.WriteLine("Invalid date or time");
+                    isDeliveryReal = false;
                 }
             }
             ;
@@ -521,16 +533,27 @@ while (!isTrue8)
 
         else if (deliveryStateInput == "N")
         {
-            if(sameDayAtOpening || nextDayAtoriginOpeningTime || notWorkingDay)
+            if (sameDayAtOpening || nextDayAtoriginOpeningTime || notWorkingDay)
             {
-                System.Console.WriteLine("Scheduled");
-                
-            } else if (immediate)
+                deliveryStatus = "Scheduled";
+                isTrue8 = true;
+                isDeliveryReal = false;
+
+            }
+            else if (immediate)
             {
-                System.Console.WriteLine("In Transit");
-            } else
+                deliveryStatus = "In Transit";
+                isTrue8 = true;
+                isDeliveryReal = false;
+
+
+            }
+            else
             {
-                System.Console.WriteLine("Overdue");
+                deliveryStatus = "Overdue";
+                isTrue8 = true;
+                isDeliveryReal = false;
+
             }
         }
     }
@@ -538,7 +561,50 @@ while (!isTrue8)
     {
 
         System.Console.WriteLine("Enter valid input");
+        isDeliveryReal = false;
+
 
     }
 
 }
+
+string dayFormat = default;
+if (tripTime.Days > 1)
+{
+    dayFormat = "days";
+}
+else if (tripTime.Days == 1)
+{
+    dayFormat = "day";
+}
+
+StringBuilder report = new StringBuilder();
+bool isDelivered = deliveryStatus == "Delivered on time" || deliveryStatus == "Delivered late" ? true : false;
+
+string deliveryCheck = isDelivered ? $"{deliveryDateTime:yyyy-MM-dd HH:mm}({destinationInput})" : "not delivered yet";
+
+report.AppendLine("========================================");
+report.AppendLine("            SHIPMENT REPORT");
+report.AppendLine("========================================");
+report.AppendLine($"Reference        :        {shipmentReferenceUpdated}");
+report.AppendLine($"Customer         :        {customerNameRefined}");
+report.AppendLine($"Route            :        {originForDispatch} to {destinationInput}");
+report.AppendLine($"Category         :        {category}");
+report.AppendLine($"                                        ");
+report.AppendLine($"                                        ");
+report.AppendLine($"Registered       :        {regDate} {regTime} ({originForDispatch})");
+report.AppendLine($"Dispatch         :        {dispatchDate} {dispatchTime} ({originForDispatch})");
+report.AppendLine($"Dispatch UTC     :        {fromLocalDateTimeToUTC} UTC");
+report.AppendLine($"Destination time :        {fromUtcToDestLocal}");
+report.AppendLine($"Deadline         :        {deadlineDest} ({destinationInput})");
+report.AppendLine($"                                        ");
+report.AppendLine($"                                        ");
+report.AppendLine($"Delivered        :        {deliveryCheck}");
+if (deliveryStatus is "Delivered on time" or "Delivered late")
+{
+    report.AppendLine($"Trip time        :        {tripTime.Days} {dayFormat}, {tripTime.Hours} hours, {tripTime.Minutes} minutes");
+}
+report.AppendLine($"Status           :        {deliveryStatus}");
+
+
+Console.WriteLine(report.ToString());
