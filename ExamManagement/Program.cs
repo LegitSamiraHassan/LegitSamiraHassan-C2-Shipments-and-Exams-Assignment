@@ -344,7 +344,7 @@ while (!isNewStudent)
 
     System.Console.WriteLine(decision);
 
-
+    string studentAnswers = default;
     if (decision == "Rejected: too late" || decision == "Rejected: too early")
     {
         isNewStudent = true;
@@ -382,7 +382,7 @@ while (!isNewStudent)
             }
 
             System.Console.Write("Enter your answers, for blank space enter '-' : ");
-            string studentAnswers = Console.ReadLine().Trim().ToUpper().Replace(" ", "");
+            studentAnswers = Console.ReadLine().Trim().ToUpper().Replace(" ", "");
 
             foreach (char c in studentAnswers)
             {
@@ -415,4 +415,40 @@ while (!isNewStudent)
         }
     }
     isNewStudent = true;
+    StringBuilder correctMarkingLine = new();
+    StringBuilder wrongMarkingLine = new();
+    for (int i = 0; i <= questionsLength0; i++)
+    {
+        if (studentAnswers[i] == answers0[i])
+        {
+            correctMarkingLine.Append('+');
+        }
+        else if (studentAnswers[i] != answers0[i])
+        {
+            wrongMarkingLine.Append('x');
+        }
+    }
+    decimal score = (correctMarkingLine.Length / questionsLength0) * 100;
+    string grade;
+
+    if (score >= 90)
+    {
+        grade = "Exellent";
+    }
+    else if (score >= 80 && score < 90)
+    {
+        grade = "Very Good";
+    }
+    else if (score >= 70 && score < 80)
+    {
+        grade = "Good";
+    }
+    else if (score >= 60 && score < 70)
+    {
+        grade = "Pass";
+    }
+    else if (score < 60)
+    {
+        grade = "Fail";
+    }
 }
