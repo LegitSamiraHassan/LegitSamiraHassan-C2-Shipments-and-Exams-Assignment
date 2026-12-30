@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System.Reflection.Metadata;
 using System.Text;
 string examTitle0 = string.Empty;
 DateOnly germanyDateResult0 = default;
@@ -125,185 +126,293 @@ System.Console.WriteLine($"Login opens : {loginOpen}  UTC ");
 System.Console.WriteLine($"Login closes :  {loginClose}   UTC");
 
 
-////////////////////////////////////////////////////
+string answers0 = string.Empty;
+bool isValidAnswer0 = default;
+int questionsLength0 = 0;
+
+bool isTrue2 = false;
+while (!isTrue2)
+{
+    System.Console.Write("Enter your answers (a,b,c,d) : ");
+    string answers = Console.ReadLine().Trim().ToUpper().Replace(" ", "");
+    bool isValidAnswer = true;
+
+    foreach (char c in answers)
+    {
+        if (char.IsDigit(c) || c != 'A' || c != 'B' || c != 'C' || c != 'D')
+        {
+            isValidAnswer = false;
+        }
+    }
+    isValidAnswer0 = isValidAnswer;
+
+    int questionsLength = 0;
+    questionsLength0 = questionsLength;
+    for (int i = 0; i <= answers.Length; i++)
+    {
+        questionsLength++;
+    }
+    questionsLength0 = questionsLength;
+
+    if (string.IsNullOrWhiteSpace(answers) && !isValidAnswer)
+    {
+        System.Console.WriteLine("Invalid answer key. Use the letters A to D");
+    }
+    else
+    {
+        isTrue2 = true;
+    }
+    answers0 = answers;
+}
+
+bool isNewStudent = false;
 
 string firstName0 = string.Empty;
 string lastName0 = string.Empty;
-
 bool isTrueFirstName = false;
-while (!isTrueFirstName)
+while (!isNewStudent)
 {
-    System.Console.Write("First name : ");
-    string firstName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
-    firstName0 = firstName;
-
-    bool isValidName = true;
-    foreach (char c in firstName)
+    while (!isTrueFirstName)
     {
-        if (char.IsDigit(c))
+        System.Console.Write("First name : ");
+        string firstName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+        firstName0 = firstName;
+
+        bool isValidName = true;
+        foreach (char c in firstName)
         {
-            isValidName = false;
+            if (char.IsDigit(c))
+            {
+                isValidName = false;
+            }
+        }
+
+        if (!isValidName)
+        {
+            System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+        }
+        else
+        {
+            isTrueFirstName = true;
         }
     }
 
-    if (!isValidName)
-    {
-        System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
-    }
-    else
-    {
-        isTrueFirstName = true;
-    }
-}
+    bool isTrueLastName = false;
 
-bool isTrueLastName = false;
-while (!isTrueLastName)
-{
-    System.Console.Write("Last name : ");
-    string lastName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
-    lastName0 = lastName;
-
-    bool isValidName = true;
-    foreach (char k in lastName)
+    while (!isTrueLastName)
     {
-        if (char.IsDigit(k))
+        System.Console.Write("Last name : ");
+        string lastName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+        lastName0 = lastName;
+
+        bool isValidName = true;
+        foreach (char k in lastName)
         {
-            isValidName = false;
+            if (char.IsDigit(k))
+            {
+                isValidName = false;
+            }
+        }
+
+        if (!isValidName)
+        {
+            System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+        }
+        else
+        {
+            isTrueLastName = true;
         }
     }
 
-    if (!isValidName)
+    StringBuilder studentName = new();
+    StringBuilder studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
+    string studentLocation = default;
+
+
+    bool isTrueLocation = false;
+    while (!isTrueLocation)
     {
-        System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+        System.Console.Write("Enter location (1 to 4) : ");
+        string locationInput = Console.ReadLine();
+        bool locationNum = int.TryParse(locationInput, out int locationNumRes);
+
+        if (locationNumRes is not (1 or 2 or 3 or 4))
+        {
+            System.Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
+        }
+        else if (locationInput == "1")
+        {
+            studentLocation = "Europe/Berlin";
+            isTrueLocation = true;
+        }
+        else if (locationInput == "2")
+        {
+            studentLocation = "Africa/Cairo";
+            isTrueLocation = true;
+        }
+        else if (locationInput == "3")
+        {
+            studentLocation = "Asia/Dubai";
+            isTrueLocation = true;
+        }
+        else if (locationInput == "4")
+        {
+            studentLocation = "America/New_York";
+            isTrueLocation = true;
+        }
+    }
+
+    TimeZoneInfo stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
+
+    DateTime UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
+
+    DateTime examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
+    DateTime examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
+
+    TimeOnly examTimeStartAtLoc = TimeOnly.FromDateTime(examStartAtLocation);
+    TimeOnly examTimeEndAtLoc = TimeOnly.FromDateTime(examEndAtLocation);
+
+    System.Console.WriteLine($"Local exam start : {examTimeStartAtLoc}");
+    System.Console.WriteLine($"Local exam end   : {examTimeEndAtLoc}");
+
+    bool isTrueStuTime = false;
+    string stuTimeInput = string.Empty;
+    TimeOnly exactStuTime0 = default;
+    bool isValidStuTime = false;
+    DateOnly stuDate = default;
+    DateTime stuDateTime = default;
+
+
+    while (!isTrueStuTime)
+    {
+        System.Console.Write($"Login time (local) : ");
+        stuTimeInput = Console.ReadLine();
+        isValidStuTime = TimeOnly.TryParseExact(stuTimeInput, "HH:mm", out TimeOnly exactStuTime);
+        exactStuTime0 = exactStuTime;
+        stuDate = DateOnly.FromDateTime(germanyTimeToUTC);
+
+        stuDateTime = stuDate.ToDateTime(exactStuTime);
+
+        if (stuLocationTimeZone.IsInvalidTime(stuDateTime))
+        {
+            System.Console.WriteLine("This time does not exist. Enter another time");
+        }
+        else if (stuLocationTimeZone.IsAmbiguousTime(stuDateTime))
+        {
+            System.Console.WriteLine(" This time happens twice. Enter another time");
+        }
+        else if (!isValidStuTime)
+        {
+            System.Console.WriteLine("Invalid date or time.");
+        }
+        else
+        {
+            isTrueStuTime = true;
+        }
+    }
+
+    TimeOnly loginOpenStudentLocal = examTimeStartAtLoc.AddMinutes(-30);
+    TimeOnly loginCloseStudentLocal = examTimeStartAtLoc.AddMinutes(15);
+    string decision = default;
+    TimeSpan examDurationLeft = default;
+
+    if (exactStuTime0 < loginOpenStudentLocal)
+    {
+        decision = "Rejected: too early";
+    }
+    else if (exactStuTime0 < examTimeStartAtLoc)
+    {
+        decision = "Accepted, wait 20 minutes";
+        examDurationLeft = examDuration0;
+    }
+    else if (exactStuTime0 == examTimeStartAtLoc)
+    {
+        decision = "Accepted on time";
+        examDurationLeft = examDuration0;
+
+    }
+    else if (exactStuTime0 > examTimeStartAtLoc && exactStuTime0 < loginCloseStudentLocal)
+    {
+        decision = "Accepted late by 10 minutes";
+        examDurationLeft = examDuration0 - TimeSpan.FromMinutes(10);
+
+    }
+    else if (exactStuTime0 > loginCloseStudentLocal || exactStuTime0 > examTimeEndAtLoc)
+    {
+        decision = "Rejected: too late";
+    }
+
+    System.Console.WriteLine(decision);
+
+
+    if (decision == "Rejected: too late" || decision == "Rejected: too early")
+    {
+        isNewStudent = true;
     }
     else
     {
-        isTrueLastName = true;
+        System.Console.WriteLine($"Available exam time : {examDurationLeft} Minutes");
+
+
+
+        bool isTrue4 = false;
+        bool isValidStudentAnswer = default;
+        bool isTrue3 = false;
+        while (!isTrue3)
+        {
+            bool isTrueSubTime = false;
+            while (!isTrueSubTime)
+            {
+                System.Console.Write("Submission time (local) : ");
+                string subTimeInput = Console.ReadLine();
+                bool subTime = TimeOnly.TryParse(subTimeInput, out TimeOnly subTimeRes);
+
+                if (subTimeRes > exactStuTime0 && subTimeRes > examTimeEndAtLoc)
+                {
+                    System.Console.WriteLine("Submission rejected: outside the allowed time");
+                }
+                else if (!subTime)
+                {
+                    System.Console.WriteLine("Invalid date or time.");
+                }
+                else
+                {
+                    isTrueSubTime = true;
+                }
+            }
+
+            System.Console.Write("Enter your answers, for blank space enter '-' : ");
+            string studentAnswers = Console.ReadLine().Trim().ToUpper().Replace(" ", "");
+
+            foreach (char c in studentAnswers)
+            {
+                if (char.IsDigit(c) || c != 'A' || c != 'B' || c != 'C' || c != 'D')
+                {
+                    isValidStudentAnswer = false;
+                }
+            }
+
+
+            int studentAnswersLength = 0;
+            for (int i = 0; i <= studentAnswers.Length; i++)
+            {
+                studentAnswersLength++;
+            }
+
+            if (string.IsNullOrWhiteSpace(studentAnswers) && !isValidStudentAnswer)
+            {
+                System.Console.WriteLine("Invalid answers. Use the letters A to D");
+            }
+            else if (studentAnswersLength != questionsLength0)
+            {
+                System.Console.WriteLine("Please answer all questions, for skipped questions use '-'");
+            }
+            else
+            {
+                isTrue3 = true;
+            }
+
+        }
     }
+    isNewStudent = true;
 }
-
-StringBuilder studentName = new();
-StringBuilder studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
-string studentLocation = default;
-
-
-bool isTrueLocation = false;
-while (!isTrueLocation)
-{
-    System.Console.Write("Enter location (1 to 4) : ");
-    string locationInput = Console.ReadLine();
-    bool locationNum = int.TryParse(locationInput, out int locationNumRes);
-
-    if (locationNumRes is not (1 or 2 or 3 or 4))
-    {
-        System.Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
-    }
-    else if (locationInput == "1")
-    {
-        studentLocation = "Europe/Berlin";
-        isTrueLocation = true;
-    }
-    else if (locationInput == "2")
-    {
-        studentLocation = "Africa/Cairo";
-        isTrueLocation = true;
-    }
-    else if (locationInput == "3")
-    {
-        studentLocation = "Asia/Dubai";
-        isTrueLocation = true;
-    }
-    else if (locationInput == "4")
-    {
-        studentLocation = "America/New_York";
-        isTrueLocation = true;
-    }
-}
-
-TimeZoneInfo stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
-
-DateTime UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
-
-DateTime examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
-DateTime examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
-
-TimeOnly examTimeStartAtLoc = TimeOnly.FromDateTime(examStartAtLocation);
-TimeOnly examTimeEndAtLoc = TimeOnly.FromDateTime(examEndAtLocation);
-
-System.Console.WriteLine($"Local exam start : {examTimeStartAtLoc}");
-System.Console.WriteLine($"Local exam end   : {examTimeEndAtLoc}");
-
-bool isTrueStuTime = false;
-string stuTimeInput = string.Empty;
-// TimeOnly stuLocalTime0 = default;
-// bool stuTime = false;
-TimeOnly exactStuTime0 = default;
-bool isValidStuTime = false;
-DateOnly stuDate = default;
-DateTime stuDateTime = default;
-
-
-while (!isTrueStuTime)
-{
-    System.Console.Write($"Login time (local) : ");
-    stuTimeInput = Console.ReadLine();
-    // stuTime = TimeOnly.TryParse(stuTimeInput, out TimeOnly stuLocalTime);
-    // stuLocalTime0 = stuLocalTime;
-
-    isValidStuTime = TimeOnly.TryParseExact(stuTimeInput, "HH:mm", out TimeOnly exactStuTime);
-    exactStuTime0 = exactStuTime;
-    stuDate = DateOnly.FromDateTime(germanyTimeToUTC);
-
-    stuDateTime = stuDate.ToDateTime(exactStuTime);
-
-    if (stuLocationTimeZone.IsInvalidTime(stuDateTime))
-    {
-        System.Console.WriteLine("This time does not exist. Enter another time");
-    }
-    else if (stuLocationTimeZone.IsAmbiguousTime(stuDateTime))
-    {
-        System.Console.WriteLine(" This time happens twice. Enter another time");
-    }
-    else if (!isValidStuTime)
-    {
-        System.Console.WriteLine("Invalid date or time.");
-    }
-    else
-    {
-        isTrueStuTime = true;
-    }
-}
-
-TimeOnly loginOpenStudentLocal = examTimeStartAtLoc.AddMinutes(-30);
-TimeOnly loginCloseStudentLocal = examTimeStartAtLoc.AddMinutes(15);
-string decision = default;
-TimeSpan examDurationLeft = default;
-
-if (exactStuTime0 < loginOpenStudentLocal)
-{
-    decision = "Rejected: too early";
-}
-else if (exactStuTime0 < examTimeStartAtLoc)
-{
-    decision = "Accepted, wait 20 minutes";
-    examDurationLeft = examDuration0;
-}
-else if (exactStuTime0 == examTimeStartAtLoc)
-{
-    decision = "Accepted on time";
-    examDurationLeft = examDuration0;
-
-}
-else if (exactStuTime0 > examTimeStartAtLoc && exactStuTime0 < loginCloseStudentLocal)
-{
-    decision = "Accepted late by 10 minutes";
-    examDurationLeft = examDuration0 - TimeSpan.FromMinutes(10);
-
-}
-else if (exactStuTime0 > loginCloseStudentLocal || exactStuTime0 > examTimeEndAtLoc)
-{
-    decision = "Rejected: too late";
-}
-
-System.Console.WriteLine(decision);
-System.Console.WriteLine($"Available exam time : {examDurationLeft} Minutes");
