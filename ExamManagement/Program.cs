@@ -1,80 +1,231 @@
 ﻿using System.Globalization;
-
-System.Console.Write("Exam title :");
-string examTitle = Console.ReadLine();
-
-System.Console.Write("Exam date in Germany : ");
-string germanyDateInput = Console.ReadLine();
-bool isDateInput = DateOnly.TryParse(germanyDateInput, out DateOnly germanyDateResult);
-
-System.Console.Write("Exam time in Germany : ");
-string germanyTimeInput = Console.ReadLine();
-bool isGermanyTimeInput = TimeOnly.TryParse(germanyTimeInput, out TimeOnly germanyTimeResult);
-
-System.Console.Write("Duration in minutes (1-480) : ");
-string durationInput = Console.ReadLine();
-bool isExamDuration = TimeSpan.TryParse(durationInput, out TimeSpan examDuration);
+using System.Text;
+string examTitle0 = string.Empty;
+DateOnly germanyDateResult0 = default;
+TimeOnly germanyTimeResult0 = default;
+TimeOnly examStartUTC = default;
+TimeOnly examEndUTC = default;
+TimeOnly loginOpen = default;
+TimeOnly loginClose = default;
+DateOnly utcDate = default;
+bool examStartDateTimeUTC = default;
+bool examEndDateTimeUTC = default;
+DateTime examStartDateTimeUTCRes = default;
+DateTime examEndDateTimeUTCRes = default;
+TimeSpan examDuration0 = default;
+DateTime germanyTimeToUTC0 = default;
+DateTime germanyDateTimeResult0 = default;
+string germanyDateInput0 = string.Empty;
 
 TimeZoneInfo germanyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
-bool germanyDateTime = DateTime.TryParse($"{germanyDateResult} {germanyTimeResult}", out DateTime germanyDateTimeResult);
-TimeOnly germanyExamStart = TimeOnly.FromDateTime(germanyDateTimeResult);
-TimeOnly germanyExamEnd = germanyExamStart.Add(examDuration);
-
-DateTime germanyTimeToUTC = TimeZoneInfo.ConvertTimeToUtc(germanyDateTimeResult, germanyTimeZone);
-TimeOnly examStartUTC = TimeOnly.FromDateTime(germanyTimeToUTC);
-TimeOnly examEndUTC = examStartUTC.Add(examDuration);
-TimeOnly loginOpen = examStartUTC.AddMinutes(-30);
-TimeOnly loginClose = examStartUTC.AddMinutes(15);
-
-
-if (string.IsNullOrWhiteSpace(examTitle))
+bool isTrue1 = false;
+while (!isTrue1)
 {
-    System.Console.WriteLine("Title cannot be empty.");
-}
-if (examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes(480))
-{
-    System.Console.WriteLine("Invalid duration");
-}
+    System.Console.Write("Exam title :");
+    string examTitle = Console.ReadLine();
+    examTitle0 = examTitle;
 
-if (germanyTimeZone.IsInvalidTime(germanyDateTimeResult))
-{
-    System.Console.WriteLine(" This time does not exist. Enter another time.");
-}
-else if (germanyTimeZone.IsAmbiguousTime(germanyDateTimeResult))
-{
-    System.Console.WriteLine(" This time happens twice. Enter another time");
-}
-bool isValidExamDateTime = DateTime.TryParseExact(germanyDateInput, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTimeParsed);
-if (!isValidExamDateTime)
-{
-    System.Console.WriteLine("Invalid date or time");
-}
-
-System.Console.WriteLine($"Exam title : {examTitle}");
-System.Console.WriteLine($"Germany : {germanyDateResult} {germanyExamStart} to {germanyDateResult} {germanyExamEnd}");
-System.Console.WriteLine($"UTC :  {germanyTimeToUTC} to {germanyTimeToUTC}");
-System.Console.WriteLine($"Login opens : {loginOpen}");
-System.Console.WriteLine($"Login closes :  {loginClose}");
-
-System.Console.Write("Enter your answers (a,b,c,d) : ");
-string answers = Console.ReadLine().Trim().ToUpper();
-bool isValidAnswer = default;
-
-foreach (char c in answers)
-{
-    if (char.IsDigit(c))
+    if (string.IsNullOrWhiteSpace(examTitle))
     {
-        isValidAnswer = false;
+        System.Console.WriteLine("Title cannot be empty.");
+    }
+    else
+    {
+        isTrue1 = true;
     }
 }
-int questionsLength = 0;
-for (int i = 0; i <= answers.Length; i++)
+
+bool isTrueDate = false;
+while (!isTrueDate)
 {
-    questionsLength++;
+    System.Console.Write("Exam date in Germany : ");
+    string germanyDateInput = Console.ReadLine();
+    germanyDateInput0 = germanyDateInput;
+    bool isDateInput = DateOnly.TryParse(germanyDateInput, out DateOnly germanyDateResult);
+    germanyDateResult0 = germanyDateResult;
+
+    if (!isDateInput)
+    {
+        System.Console.WriteLine("Invalid date or time");
+    }
+    else
+    {
+        isTrueDate = true;
+    }
 }
 
-if (string.IsNullOrWhiteSpace(answers) || !isValidAnswer)
+bool isTrueTime = false;
+while (!isTrueTime)
 {
-    System.Console.WriteLine("Invalid answer key. Use the letters A to D only");
+    System.Console.Write("Exam time in Germany : ");
+    string germanyTimeInput = Console.ReadLine();
+    bool isGermanyTimeInput = TimeOnly.TryParse(germanyTimeInput, out TimeOnly germanyTimeResult);
+    germanyTimeResult0 = germanyTimeResult;
+
+    bool germanyDateTime = DateTime.TryParse($"{germanyDateResult0} {germanyTimeResult0}", out DateTime germanyDateTimeResult);
+    germanyDateTimeResult0 = germanyDateTimeResult;
+
+    bool isValidExamDateTime = DateTime.TryParseExact(germanyDateInput0, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime dateTimeParsed);
+    if (!isValidExamDateTime && !isGermanyTimeInput)
+    {
+        System.Console.WriteLine("Invalid date or time");
+    }
+    else if (germanyTimeZone.IsInvalidTime(germanyDateTimeResult))
+    {
+        System.Console.WriteLine(" This time does not exist. Enter another time.");
+    }
+    else if (germanyTimeZone.IsAmbiguousTime(germanyDateTimeResult))
+    {
+        System.Console.WriteLine(" This time happens twice. Enter another time");
+    }
+    else
+    {
+        isTrueTime = true;
+    }
 }
+
+bool isTrueDuration = false;
+while (!isTrueDuration)
+{
+    System.Console.Write("Duration in minutes (1-480) : ");
+    string durationInput = Console.ReadLine();
+    bool isExamDuration = TimeSpan.TryParse(durationInput, out TimeSpan examDuration);
+    examDuration0 = examDuration;
+
+    if (examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes(480))
+    {
+        System.Console.WriteLine("Invalid duration");
+    }
+    else
+    {
+        isTrueDuration = true;
+    }
+}
+
+TimeOnly germanyExamStart = TimeOnly.FromDateTime(germanyDateTimeResult0);
+TimeOnly germanyExamEnd = germanyExamStart.Add(examDuration0);
+
+DateTime germanyTimeToUTC = TimeZoneInfo.ConvertTimeToUtc(germanyDateTimeResult0, germanyTimeZone);
+germanyTimeToUTC0 = germanyTimeToUTC;
+examStartUTC = TimeOnly.FromDateTime(germanyTimeToUTC);
+examEndUTC = examStartUTC.Add(examDuration0);
+loginOpen = examStartUTC.AddMinutes(-30);
+loginClose = examStartUTC.AddMinutes(15);
+utcDate = DateOnly.FromDateTime(germanyTimeToUTC);
+
+examStartDateTimeUTC = DateTime.TryParse($"{utcDate} {examStartUTC}", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime examStartDateTimeUTCResult);
+examEndDateTimeUTC = DateTime.TryParse($"{utcDate} {examEndUTC}", CultureInfo.InvariantCulture, out DateTime examEndDateTimeUTCResult);
+examStartDateTimeUTCRes = examStartDateTimeUTCResult;
+examEndDateTimeUTCRes = examEndDateTimeUTCResult;
+
+System.Console.WriteLine($"Exam title : {examTitle0}");
+System.Console.WriteLine($"Germany : {germanyDateResult0} {germanyExamStart} to {germanyDateResult0} {germanyExamEnd}");
+System.Console.WriteLine($"UTC :  {germanyTimeToUTC} to {germanyTimeToUTC}");
+System.Console.WriteLine($"Login opens : {loginOpen}  UTC ");
+System.Console.WriteLine($"Login closes :  {loginClose}   UTC");
+
+
+////////////////////////////////////////////////////
+
+string firstName0 = string.Empty;
+string lastName0 = string.Empty;
+
+bool isTrueFirstName = false;
+while (!isTrueFirstName)
+{
+    System.Console.Write("First name : ");
+    string firstName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+    firstName0 = firstName;
+
+    bool isValidName = true;
+    foreach (char c in firstName)
+    {
+        if (char.IsDigit(c))
+        {
+            isValidName = false;
+        }
+    }
+
+    if (!isValidName)
+    {
+        System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+    }
+    else
+    {
+        isTrueFirstName = true;
+    }
+}
+
+bool isTrueLastName = false;
+while (!isTrueLastName)
+{
+    System.Console.Write("Last name : ");
+    string lastName = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(Console.ReadLine().Trim().ToLower());
+    lastName0 = lastName;
+
+    bool isValidName = true;
+    foreach (char k in lastName)
+    {
+        if (char.IsDigit(k))
+        {
+            isValidName = false;
+        }
+    }
+
+    if (!isValidName)
+    {
+        System.Console.WriteLine("Invalid name. Enter first and last name, letters only.");
+    }
+    else
+    {
+        isTrueLastName = true;
+    }
+}
+
+StringBuilder studentName = new();
+StringBuilder studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
+string studentLocation = string.Empty;
+
+
+bool isTrueLocation = false;
+while (!isTrueLocation)
+{
+    System.Console.Write("Enter location (1 to 4) : ");
+    string locationInput = Console.ReadLine();
+    bool locationNum = int.TryParse(locationInput, out int locationNumRes);
+
+    if (locationNumRes is not (1 or 2 or 3 or 4))
+    {
+        System.Console.WriteLine("Invalid location. Enter a number from 1 to 4.");
+    }
+    else if (locationInput == "1")
+    {
+        studentLocation = "Europe/Berlin";
+        isTrueLocation = true;
+    }
+    else if (locationInput == "2")
+    {
+        studentLocation = "Africa/Cairo";
+        isTrueLocation = true;
+    }
+    else if (locationInput == "3")
+    {
+        studentLocation = "Asia/Dubai";
+        isTrueLocation = true;
+    }
+    else if (locationInput == "4")
+    {
+        studentLocation = "America/New_York";
+        isTrueLocation = true;
+    }
+}
+
+TimeZoneInfo stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
+
+DateTime UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
+DateTime examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
+DateTime examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
+
+System.Console.WriteLine($"Local exam start : {examStartAtLocation}");
+System.Console.WriteLine($"Local exam end   : {examEndAtLocation}");
