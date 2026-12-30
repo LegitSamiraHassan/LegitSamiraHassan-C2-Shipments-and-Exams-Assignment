@@ -90,10 +90,10 @@ while (!isTrueDuration)
 {
     System.Console.Write("Duration in minutes (1-480) : ");
     string durationInput = Console.ReadLine();
-    bool isExamDuration = TimeSpan.TryParse(durationInput, out TimeSpan examDuration);
-    examDuration0 = examDuration;
+    bool isExamDuration = int.TryParse(durationInput, out int examDuration);
+    examDuration0 = TimeSpan.FromMinutes(examDuration);
 
-    if (examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes(480))
+    if (examDuration0 < TimeSpan.FromMinutes(1) && examDuration0 > TimeSpan.FromMinutes(480))
     {
         System.Console.WriteLine("Invalid duration");
     }
@@ -105,7 +105,6 @@ while (!isTrueDuration)
 
 TimeOnly germanyExamStart = TimeOnly.FromDateTime(germanyDateTimeResult0);
 TimeOnly germanyExamEnd = germanyExamStart.Add(examDuration0);
-
 DateTime germanyTimeToUTC = TimeZoneInfo.ConvertTimeToUtc(germanyDateTimeResult0, germanyTimeZone);
 germanyTimeToUTC0 = germanyTimeToUTC;
 examStartUTC = TimeOnly.FromDateTime(germanyTimeToUTC);
@@ -121,7 +120,7 @@ examEndDateTimeUTCRes = examEndDateTimeUTCResult;
 
 System.Console.WriteLine($"Exam title : {examTitle0}");
 System.Console.WriteLine($"Germany : {germanyDateResult0} {germanyExamStart} to {germanyDateResult0} {germanyExamEnd}");
-System.Console.WriteLine($"UTC :  {germanyTimeToUTC} to {germanyTimeToUTC}");
+System.Console.WriteLine($"UTC :  {germanyTimeToUTC0} to {examEndUTC}");
 System.Console.WriteLine($"Login opens : {loginOpen}  UTC ");
 System.Console.WriteLine($"Login closes :  {loginClose}   UTC");
 
@@ -185,7 +184,7 @@ while (!isTrueLastName)
 
 StringBuilder studentName = new();
 StringBuilder studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
-string studentLocation = string.Empty;
+string studentLocation = default;
 
 
 bool isTrueLocation = false;
@@ -224,8 +223,87 @@ while (!isTrueLocation)
 TimeZoneInfo stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
 
 DateTime UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
+
 DateTime examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
 DateTime examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
 
-System.Console.WriteLine($"Local exam start : {examStartAtLocation}");
-System.Console.WriteLine($"Local exam end   : {examEndAtLocation}");
+TimeOnly examTimeStartAtLoc = TimeOnly.FromDateTime(examStartAtLocation);
+TimeOnly examTimeEndAtLoc = TimeOnly.FromDateTime(examEndAtLocation);
+
+System.Console.WriteLine($"Local exam start : {examTimeStartAtLoc}");
+System.Console.WriteLine($"Local exam end   : {examTimeEndAtLoc}");
+
+bool isTrueStuTime = false;
+string stuTimeInput = string.Empty;
+// TimeOnly stuLocalTime0 = default;
+// bool stuTime = false;
+TimeOnly exactStuTime0 = default;
+bool isValidStuTime = false;
+DateOnly stuDate = default;
+DateTime stuDateTime = default;
+
+
+while (!isTrueStuTime)
+{
+    System.Console.Write($"Login time (local) : ");
+    stuTimeInput = Console.ReadLine();
+    // stuTime = TimeOnly.TryParse(stuTimeInput, out TimeOnly stuLocalTime);
+    // stuLocalTime0 = stuLocalTime;
+
+    isValidStuTime = TimeOnly.TryParseExact(stuTimeInput, "HH:mm", out TimeOnly exactStuTime);
+    exactStuTime0 = exactStuTime;
+    stuDate = DateOnly.FromDateTime(germanyTimeToUTC);
+
+    stuDateTime = stuDate.ToDateTime(exactStuTime);
+
+    if (stuLocationTimeZone.IsInvalidTime(stuDateTime))
+    {
+        System.Console.WriteLine("This time does not exist. Enter another time");
+    }
+    else if (stuLocationTimeZone.IsAmbiguousTime(stuDateTime))
+    {
+        System.Console.WriteLine(" This time happens twice. Enter another time");
+    }
+    else if (!isValidStuTime)
+    {
+        System.Console.WriteLine("Invalid date or time.");
+    }
+    else
+    {
+        isTrueStuTime = true;
+    }
+}
+
+TimeOnly loginOpenStudentLocal = examTimeStartAtLoc.AddMinutes(-30);
+TimeOnly loginCloseStudentLocal = examTimeStartAtLoc.AddMinutes(15);
+string decision = default;
+TimeSpan examDurationLeft = default;
+
+if (exactStuTime0 < loginOpenStudentLocal)
+{
+    decision = "Rejected: too early";
+}
+else if (exactStuTime0 < examTimeStartAtLoc)
+{
+    decision = "Accepted, wait 20 minutes";
+    examDurationLeft = examDuration0;
+}
+else if (exactStuTime0 == examTimeStartAtLoc)
+{
+    decision = "Accepted on time";
+    examDurationLeft = examDuration0;
+
+}
+else if (exactStuTime0 > examTimeStartAtLoc && exactStuTime0 < loginCloseStudentLocal)
+{
+    decision = "Accepted late by 10 minutes";
+    examDurationLeft = examDuration0 - TimeSpan.FromMinutes(10);
+
+}
+else if (exactStuTime0 > loginCloseStudentLocal || exactStuTime0 > examTimeEndAtLoc)
+{
+    decision = "Rejected: too late";
+}
+
+System.Console.WriteLine(decision);
+System.Console.WriteLine($"Available exam time : {examDurationLeft} Minutes");
