@@ -32,7 +32,7 @@ if (string.IsNullOrWhiteSpace(examTitle))
 {
     System.Console.WriteLine("Title cannot be empty.");
 }
-if(examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes(480))
+if (examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes(480))
 {
     System.Console.WriteLine("Invalid duration");
 }
@@ -40,7 +40,8 @@ if(examDuration < TimeSpan.FromMinutes(1) && examDuration > TimeSpan.FromMinutes
 if (germanyTimeZone.IsInvalidTime(germanyDateTimeResult))
 {
     System.Console.WriteLine(" This time does not exist. Enter another time.");
-} else if (germanyTimeZone.IsAmbiguousTime(germanyDateTimeResult))
+}
+else if (germanyTimeZone.IsAmbiguousTime(germanyDateTimeResult))
 {
     System.Console.WriteLine(" This time happens twice. Enter another time");
 }
@@ -55,3 +56,25 @@ System.Console.WriteLine($"Germany : {germanyDateResult} {germanyExamStart} to {
 System.Console.WriteLine($"UTC :  {germanyTimeToUTC} to {germanyTimeToUTC}");
 System.Console.WriteLine($"Login opens : {loginOpen}");
 System.Console.WriteLine($"Login closes :  {loginClose}");
+
+System.Console.Write("Enter your answers (a,b,c,d) : ");
+string answers = Console.ReadLine().Trim().ToUpper();
+bool isValidAnswer = default;
+
+foreach (char c in answers)
+{
+    if (char.IsDigit(c))
+    {
+        isValidAnswer = false;
+    }
+}
+int questionsLength = 0;
+for (int i = 0; i <= answers.Length; i++)
+{
+    questionsLength++;
+}
+
+if (string.IsNullOrWhiteSpace(answers) || !isValidAnswer)
+{
+    System.Console.WriteLine("Invalid answer key. Use the letters A to D only");
+}
