@@ -17,7 +17,24 @@ TimeSpan examDuration0 = default;
 DateTime germanyTimeToUTC0 = default;
 DateTime germanyDateTimeResult0 = default;
 string germanyDateInput0 = string.Empty;
-
+StringBuilder examResult = new StringBuilder();
+DateTime subDateTime0;
+DateTime subDateToUtc = default;
+DateTime subTimeGermany = default;
+DateOnly subDateGermany = default;
+StringBuilder certificate = new StringBuilder();
+int numberOfCandidates = default;
+int acceptedCount = 0;
+int rejectedCount = 0;
+int passedCount = 0;
+int failedCount = 0;
+int invalidSubmissionCount = 0;
+decimal totalScore = 0;
+decimal highestScore = 0;
+decimal averageScore = 0;
+StringBuilder finalList = new();
+bool anotherCandidate = default;
+string anotherStu = string.Empty;
 TimeZoneInfo germanyTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
 
 bool isTrue1 = false;
@@ -139,7 +156,7 @@ while (!isTrue2)
 
     foreach (char c in answers)
     {
-        if (char.IsDigit(c) || c != 'A' || c != 'B' || c != 'C' || c != 'D')
+        if (char.IsDigit(c) && c != 'A' && c != 'B' && c != 'C' && c != 'D')
         {
             isValidAnswer = false;
         }
@@ -148,7 +165,7 @@ while (!isTrue2)
 
     int questionsLength = 0;
     questionsLength0 = questionsLength;
-    for (int i = 0; i <= answers.Length; i++)
+    for (int i = 0; i < answers.Length; i++)
     {
         questionsLength++;
     }
@@ -164,14 +181,65 @@ while (!isTrue2)
     }
     answers0 = answers;
 }
-
 bool isNewStudent = false;
 
 string firstName0 = string.Empty;
 string lastName0 = string.Empty;
 bool isTrueFirstName = false;
-while (!isNewStudent)
+bool isTrueLastName = false;
+
+StringBuilder studentName = new();
+StringBuilder studentNameForamtted = new();
+string studentLocation = default;
+bool isTrueLocation = false;
+string locationInput = string.Empty;
+bool locationNum = false;
+int locationNumRes = 0;
+string locationOfStudent = default;
+
+TimeZoneInfo stuLocationTimeZone = default;
+DateTime UtcToStudentTime = default;
+DateTime examStartAtLocation = default;
+DateTime examEndAtLocation = default;
+TimeOnly examTimeStartAtLoc = default;
+TimeOnly examTimeEndAtLoc = default;
+
+bool isTrueStuTime = false;
+string stuTimeInput = string.Empty;
+TimeOnly exactStuTime0 = default;
+bool isValidStuTime = false;
+DateOnly stuDate = default;
+DateTime stuDateTime = default;
+
+TimeOnly loginOpenStudentLocal = default;
+TimeOnly loginCloseStudentLocal = default;
+string decision = default;
+TimeSpan examDurationLeft = default;
+
+string studentAnswers = string.Empty;
+bool isTrue4 = false;
+bool isValidStudentAnswer = default;
+bool isTrue3 = false;
+bool isTrueSubTime = false;
+string subTimeInput = string.Empty;
+bool subTime = false;
+TimeOnly subTimeRes = default;
+int studentAnswersLength = 0;
+
+StringBuilder correctionMarkingLine = new();
+int isCorrectAnswer = 0;
+decimal score = 0;
+string grade = string.Empty;
+TimeSpan usedTime = default;
+
+do
 {
+
+    isTrueFirstName = false;
+    isCorrectAnswer = 0;
+    studentAnswers = string.Empty;
+    examResult.Clear();
+    isTrueFirstName = false;
     while (!isTrueFirstName)
     {
         System.Console.Write("First name : ");
@@ -197,7 +265,7 @@ while (!isNewStudent)
         }
     }
 
-    bool isTrueLastName = false;
+    isTrueLastName = false;
 
     while (!isTrueLastName)
     {
@@ -224,17 +292,16 @@ while (!isNewStudent)
         }
     }
 
-    StringBuilder studentName = new();
-    StringBuilder studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
-    string studentLocation = default;
+    studentName = new();
+    studentNameForamtted = studentName.AppendJoin(" ", firstName0, lastName0);
+    studentLocation = default;
 
-
-    bool isTrueLocation = false;
+    isTrueLocation = false;
     while (!isTrueLocation)
     {
         System.Console.Write("Enter location (1 to 4) : ");
-        string locationInput = Console.ReadLine();
-        bool locationNum = int.TryParse(locationInput, out int locationNumRes);
+        locationInput = Console.ReadLine();
+        locationNum = int.TryParse(locationInput, out locationNumRes);
 
         if (locationNumRes is not (1 or 2 or 3 or 4))
         {
@@ -260,28 +327,46 @@ while (!isNewStudent)
             studentLocation = "America/New_York";
             isTrueLocation = true;
         }
+
+
+        if (locationNumRes == 1)
+        {
+            locationOfStudent = "Germany";
+        }
+        else if (locationNumRes == 2)
+        {
+            locationOfStudent = "Egypt";
+        }
+        else if (locationNumRes == 3)
+        {
+            locationOfStudent = "UAE";
+        }
+        else if (locationNumRes == 4)
+        {
+            locationOfStudent = "New York";
+        }
+
     }
 
-    TimeZoneInfo stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
+    stuLocationTimeZone = TimeZoneInfo.FindSystemTimeZoneById(studentLocation);
 
-    DateTime UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
+    UtcToStudentTime = TimeZoneInfo.ConvertTimeFromUtc(germanyTimeToUTC0, stuLocationTimeZone);
 
-    DateTime examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
-    DateTime examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
+    examStartAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examStartDateTimeUTCRes, stuLocationTimeZone);
+    examEndAtLocation = TimeZoneInfo.ConvertTimeFromUtc(examEndDateTimeUTCRes, stuLocationTimeZone);
 
-    TimeOnly examTimeStartAtLoc = TimeOnly.FromDateTime(examStartAtLocation);
-    TimeOnly examTimeEndAtLoc = TimeOnly.FromDateTime(examEndAtLocation);
+    examTimeStartAtLoc = TimeOnly.FromDateTime(examStartAtLocation);
+    examTimeEndAtLoc = TimeOnly.FromDateTime(examEndAtLocation);
 
     System.Console.WriteLine($"Local exam start : {examTimeStartAtLoc}");
     System.Console.WriteLine($"Local exam end   : {examTimeEndAtLoc}");
 
-    bool isTrueStuTime = false;
-    string stuTimeInput = string.Empty;
-    TimeOnly exactStuTime0 = default;
-    bool isValidStuTime = false;
-    DateOnly stuDate = default;
-    DateTime stuDateTime = default;
-
+    isTrueStuTime = false;
+    stuTimeInput = string.Empty;
+    exactStuTime0 = default;
+    isValidStuTime = false;
+    stuDate = default;
+    stuDateTime = default;
 
     while (!isTrueStuTime)
     {
@@ -311,10 +396,10 @@ while (!isNewStudent)
         }
     }
 
-    TimeOnly loginOpenStudentLocal = examTimeStartAtLoc.AddMinutes(-30);
-    TimeOnly loginCloseStudentLocal = examTimeStartAtLoc.AddMinutes(15);
-    string decision = default;
-    TimeSpan examDurationLeft = default;
+    loginOpenStudentLocal = examTimeStartAtLoc.AddMinutes(-30);
+    loginCloseStudentLocal = examTimeStartAtLoc.AddMinutes(15);
+    decision = default;
+    examDurationLeft = default;
 
     if (exactStuTime0 < loginOpenStudentLocal)
     {
@@ -329,13 +414,11 @@ while (!isNewStudent)
     {
         decision = "Accepted on time";
         examDurationLeft = examDuration0;
-
     }
     else if (exactStuTime0 > examTimeStartAtLoc && exactStuTime0 < loginCloseStudentLocal)
     {
         decision = "Accepted late by 10 minutes";
         examDurationLeft = examDuration0 - TimeSpan.FromMinutes(10);
-
     }
     else if (exactStuTime0 > loginCloseStudentLocal || exactStuTime0 > examTimeEndAtLoc)
     {
@@ -344,57 +427,62 @@ while (!isNewStudent)
 
     System.Console.WriteLine(decision);
 
-    string studentAnswers = default;
+
     if (decision == "Rejected: too late" || decision == "Rejected: too early")
     {
         isNewStudent = true;
+        rejectedCount++;
+        invalidSubmissionCount++;
     }
     else
     {
         System.Console.WriteLine($"Available exam time : {examDurationLeft} Minutes");
 
-
-
-        bool isTrue4 = false;
-        bool isValidStudentAnswer = default;
-        bool isTrue3 = false;
-        while (!isTrue3)
+        isTrue4 = false;
+        isValidStudentAnswer = default;
+        acceptedCount++;
+        isTrueSubTime = false;
+        while (!isTrueSubTime)
         {
-            bool isTrueSubTime = false;
-            while (!isTrueSubTime)
+            System.Console.Write("Submission time (local) : ");
+            subTimeInput = Console.ReadLine();
+            subTime = TimeOnly.TryParse(subTimeInput, out subTimeRes);
+            bool subDateTime = DateTime.TryParse($"{stuDate} {subTimeRes}", out DateTime subDateTimeRes);
+            subDateTime0 = subDateTimeRes;
+            subDateToUtc = TimeZoneInfo.ConvertTimeToUtc(subDateTimeRes, stuLocationTimeZone);
+            subTimeGermany = TimeZoneInfo.ConvertTimeFromUtc(subDateToUtc, germanyTimeZone);
+            subDateGermany = DateOnly.FromDateTime(subTimeGermany);
+
+            if (subTimeRes > exactStuTime0 && subTimeRes > examTimeEndAtLoc)
             {
-                System.Console.Write("Submission time (local) : ");
-                string subTimeInput = Console.ReadLine();
-                bool subTime = TimeOnly.TryParse(subTimeInput, out TimeOnly subTimeRes);
-
-                if (subTimeRes > exactStuTime0 && subTimeRes > examTimeEndAtLoc)
-                {
-                    System.Console.WriteLine("Submission rejected: outside the allowed time");
-                }
-                else if (!subTime)
-                {
-                    System.Console.WriteLine("Invalid date or time.");
-                }
-                else
-                {
-                    isTrueSubTime = true;
-                }
+                System.Console.WriteLine("Submission rejected: outside the allowed time");
             }
-
+            else if (!subTime)
+            {
+                System.Console.WriteLine("Invalid date or time.");
+            }
+            else
+            {
+                isTrueSubTime = true;
+            }
+            usedTime = subTimeRes - examTimeStartAtLoc;
+        }
+        bool isTrue5 = false;
+        while (!isTrue5)
+        {
             System.Console.Write("Enter your answers, for blank space enter '-' : ");
             studentAnswers = Console.ReadLine().Trim().ToUpper().Replace(" ", "");
 
             foreach (char c in studentAnswers)
             {
-                if (char.IsDigit(c) || c != 'A' || c != 'B' || c != 'C' || c != 'D')
+                if (char.IsDigit(c) && c != 'A' && c != 'B' && c != 'C' && c != 'D')
                 {
                     isValidStudentAnswer = false;
                 }
             }
 
-
-            int studentAnswersLength = 0;
-            for (int i = 0; i <= studentAnswers.Length; i++)
+            studentAnswersLength = 0;
+            for (int i = 0; i < studentAnswers.Length; i++)
             {
                 studentAnswersLength++;
             }
@@ -409,46 +497,156 @@ while (!isNewStudent)
             }
             else
             {
-                isTrue3 = true;
+                isTrue5 = true;
+            }
+        }
+
+    }
+    isNewStudent = true;
+    correctionMarkingLine = new();
+
+    for (int i = 0; i < studentAnswers.Length; i++)
+    {
+        if (studentAnswers[i] == answers0[i])
+        {
+            correctionMarkingLine.Append('+');
+            isCorrectAnswer++;
+        }
+        else if (studentAnswers[i] != answers0[i])
+        {
+            if (studentAnswers[i] == '-')
+            {
+                correctionMarkingLine.Append('-');
+            }
+            else
+            {
+                correctionMarkingLine.Append('x');
             }
 
         }
     }
-    isNewStudent = true;
-    StringBuilder correctMarkingLine = new();
-    StringBuilder wrongMarkingLine = new();
-    for (int i = 0; i <= questionsLength0; i++)
-    {
-        if (studentAnswers[i] == answers0[i])
-        {
-            correctMarkingLine.Append('+');
-        }
-        else if (studentAnswers[i] != answers0[i])
-        {
-            wrongMarkingLine.Append('x');
-        }
-    }
-    decimal score = (correctMarkingLine.Length / questionsLength0) * 100;
-    string grade;
+    int counter = 0;
+    score = (decimal)isCorrectAnswer / (decimal)questionsLength0 * 100m;
+    grade = string.Empty;
 
     if (score >= 90)
     {
         grade = "Exellent";
+        counter++;
+        numberOfCandidates++;
+        passedCount++;
     }
     else if (score >= 80 && score < 90)
     {
         grade = "Very Good";
+        counter++;
+        numberOfCandidates++;
+        passedCount++;
     }
     else if (score >= 70 && score < 80)
     {
         grade = "Good";
+        counter++;
+        numberOfCandidates++;
+        passedCount++;
     }
     else if (score >= 60 && score < 70)
     {
         grade = "Pass";
+        counter++;
+        numberOfCandidates++;
+        passedCount++;
     }
     else if (score < 60)
     {
         grade = "Fail";
+        numberOfCandidates++;
+        failedCount++;
     }
-}
+    totalScore += score;
+
+    if (score > highestScore)
+    {
+        highestScore = score;
+    }
+    if (score > 0)
+    {
+        averageScore = totalScore / numberOfCandidates;
+    }
+    examResult.AppendLine("================================================");
+    examResult.AppendLine("                   EXAM RESULT                  ");
+    examResult.AppendLine("================================================");
+    examResult.AppendLine($"Candidate         :    {firstName0} {lastName0}");
+    examResult.AppendLine($"Exam              :    {examTitle0}");
+    examResult.AppendLine($"Location          :    {locationOfStudent}");
+    examResult.AppendLine($"Time used         :    {usedTime.TotalMinutes} Minutes");
+    examResult.AppendLine($"Answer key        :    {answers0}");
+    examResult.AppendLine($"Your answers      :    {studentAnswers}");
+    examResult.AppendLine($"Marking           :    {correctionMarkingLine}");
+    examResult.AppendLine($"Correct           :    {isCorrectAnswer} of {answers0.Length}");
+    examResult.AppendLine($"Score             :    {score:N2}%");
+    examResult.AppendLine($"Grade             :    {grade}");
+    examResult.AppendLine("================================================");
+    System.Console.WriteLine(examResult.ToString());
+
+    bool isTrue6 = false;
+    while (!isTrue6)
+    {
+        System.Console.WriteLine("Enter new Candidate? (Y/N)");
+        anotherStu = Console.ReadLine().ToUpper().Trim();
+        if (anotherStu == "Y")
+        {
+            isTrue6 = true;
+
+        }
+        else if (anotherStu == "N")
+        {
+            isTrue6 = true;
+        }
+        else
+        {
+            System.Console.WriteLine("Please enter a valid choice");
+        }
+    }
+
+
+    string subDateGer = subDateGermany.ToString().Replace("/", "");
+    StringBuilder certNum = new StringBuilder();
+    certNum.AppendLine($"CERT-{subDateGer}-{firstName0[0]}{lastName0[0]}-{counter.ToString("D4")}");
+    if (grade == "Fail")
+    {
+
+    }
+    else
+    {
+        certificate.AppendLine($"{certNum}");
+        certificate.AppendLine($"This certifies that {firstName0} {lastName0} passed {examTitle0}");
+        certificate.AppendLine($"with grade {grade} on {germanyDateResult0}. Valid until {germanyDateResult0.AddYears(2)}.");
+
+    }
+    if (decision == "Rejected: too late")
+    {
+        finalList.AppendLine($"{numberOfCandidates}- {firstName0} {lastName0} | {locationOfStudent} | {decision}");
+
+    }
+    else
+    {
+        finalList.AppendLine($"{numberOfCandidates}- {firstName0} {lastName0} | {locationOfStudent} | {grade} | {score:N2}%");
+
+    }
+
+    System.Console.WriteLine(certificate.ToString());
+
+} while (anotherStu == "Y");
+
+System.Console.WriteLine($"CANDIDATES TODAY : {numberOfCandidates}");
+finalList.AppendLine($"Accepted           :    {acceptedCount}");
+finalList.AppendLine($"Rejected           :    {rejectedCount}");
+finalList.AppendLine($"Passed             :    {passedCount}");
+finalList.AppendLine($"Failed             :    {failedCount}");
+finalList.AppendLine($"Invalid submission :    {invalidSubmissionCount}");
+finalList.AppendLine($"Average score      :    {averageScore:N2}%");
+finalList.AppendLine($"Highest score      :    {highestScore:N2}%");
+
+
+System.Console.WriteLine(finalList);
