@@ -481,9 +481,7 @@ do
     bool isDeliveryReal = default;
     string deliveryStatus = default;
     DateTime? dispatchDateTimeRes = null;
-    // bool isDelivered = deliveryStatus == "Delivered on time" || deliveryStatus == "Delivered late" ? true : false;
-    // string deliveryCheck;
-
+  
 
 
     while (!isTrue8)
@@ -542,7 +540,7 @@ do
 
                         }
 
-                        if (deliveryDateTimeResult < dispatchDateTimeResult) //|| deliveryDateTimeResult < currentDateTime)
+                        if (deliveryDateTimeResult < dispatchDateTimeResult)
                         {
                             System.Console.WriteLine("Delivery time is not possible");
                             isDeliveryReal = false;
@@ -674,7 +672,6 @@ do
     }
     ;
 
-    // tripTime = deliveryDateTimeResult - dispatchDateTimeResult;
     TimeSpan average = TimeSpan.FromMinutes(totalMinutes / deliveredCounter);
     avgDays = average.Days;
     avgHours = average.Hours;
@@ -704,14 +701,7 @@ do
     shipmentCounter++;
 
     shipmentsToday.AppendLine($"{shipmentCounter}- {shipmentReferenceUpdated} | {customerNameRefined} | {originForDispatch} to {destinationInput} | {deliveryStatus}");
-    // shipmentsToday.AppendLine($"                                                               ");
-    // shipmentsToday.AppendLine($"Scheduled           :                {scheduled}");
-    // shipmentsToday.AppendLine($"In Transit          :                {inTransit}");
-    // shipmentsToday.AppendLine($"Overdue             :                {overdue}");
-    // shipmentsToday.AppendLine($"Delivered on Time   :                {deliveredOnTime}");
-    // shipmentsToday.AppendLine($"Delivered Late      :                {deliveredLate}");
-    // shipmentsToday.AppendLine($"Average trip time   :                {avgDays} {dayFormatForList}, {avgHours} {hoursFormatForList}, {avgMins} {minutesFormatForList}");
-
+  
 } while (answer.ToUpper() == "Y");
 
 
